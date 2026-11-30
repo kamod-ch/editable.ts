@@ -1,9 +1,14 @@
-import { defaultInlineFormatRegistry, InlineFormatRegistry } from '../src/inline-format-codec.js'
+import {
+  defaultInlineFormatRegistry,
+  InlineFormatRegistry,
+  type InlineFormatCodec
+} from '../src/inline-format-codec.js'
 import { stripInternalChars } from '../src/operation-text-model.js'
 import { getBlockTextRuns } from '../src/dom-text-runs.js'
 import { applyLiveOperationBatchToDom } from '../src/operation-apply.js'
 import { installHostPolicy, resolveHostPolicy } from '../src/host-policy.js'
 import { insertHostRunsIntoYText } from '../src/yjs/dom-to-ytext.js'
+import { applyHostInlineMarkupToYText } from '../src/yjs/dom-text-runs.js'
 import * as block from '../src/block.js'
 import * as Y from 'yjs'
 
@@ -73,6 +78,44 @@ describe('InlineFormatRegistry', function () {
     expect(
       registry.sanitizeDeltaAttributes({ link: { href: 'data:text/html,x' } }, document)
     ).toBeUndefined()
+  })
+
+  it('supports multiple codecs registered for the same DOM tag', function () {
+    const createSpanCodec = (key: string, attribute: string): InlineFormatCodec => ({
+      yjsKey: key,
+      domTags: ['span'],
+      readDomElement(element) {
+        return element.getAttribute(attribute) === 'true' ? true : undefined
+      },
+      createDomWrapper(doc) {
+        const span = doc.createElement('span')
+        span.setAttribute(attribute, 'true')
+        return span
+      },
+      sanitizeYjsValue(value) {
+        return value === true ? true : null
+      }
+    })
+    const registry = new InlineFormatRegistry({
+      codecs: [
+        createSpanCodec('highlight', 'data-highlight'),
+        createSpanCodec('comment', 'data-comment')
+      ]
+    })
+    const host = richHost()
+    host.innerHTML = '<span data-highlight="true" data-comment="true">shared</span>'
+
+    expect(getBlockTextRuns(host, registry)).toEqual([
+      { text: 'shared', attributes: { highlight: true, comment: true } }
+    ])
+
+    const doc = new Y.Doc()
+    const yText = doc.getText('shared-tag-codecs')
+    yText.insert(0, 'shared')
+    expect(applyHostInlineMarkupToYText(yText, host, document, registry)).toBe(true)
+    expect(yText.toDelta()).toEqual([
+      { insert: 'shared', attributes: { highlight: true, comment: true } }
+    ])
   })
 
   it('drops unknown delta attributes unless registered', function () {

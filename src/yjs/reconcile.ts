@@ -1,5 +1,4 @@
 import { getBlockOperationText } from '../operation-text-model.js'
-import { getOperationTextLength } from '../operation-offset.js'
 import { OPERATION_LINE_BREAK } from '../operation-types.js'
 import type { TextAttributes } from '../operation-types.js'
 import type { Editable } from '../core.js'
@@ -17,7 +16,7 @@ import {
   hostDomHasFormattingMarkup,
   textRunsToPlainText
 } from './dom-text-runs.js'
-import { textRunsEqual, textRunsFromYText } from './remote-sync-state.js'
+import { describeYTextContent, textRunsEqual } from './remote-sync-state.js'
 import { defaultInlineFormatRegistry, type InlineFormatRegistry } from './inline-format-codec.js'
 
 export type ReconcileAction = 'none' | 'applied-y-to-host'
@@ -83,12 +82,11 @@ export function yTextHasInlineAttributes(yText: Y.Text): boolean {
 
 export function hostHasInlineAttributes(
   host: HTMLElement,
-  registry: InlineFormatRegistry = defaultInlineFormatRegistry
+  registry: InlineFormatRegistry = defaultInlineFormatRegistry,
+  runs = getBlockTextRuns(host, registry)
 ): boolean {
-  if (getBlockTextRuns(host, registry).some((run) => Object.keys(run.attributes).length > 0)) {
-    return true
-  }
-  return hostDomHasFormattingMarkup(host)
+  if (runs.some((run) => Object.keys(run.attributes).length > 0)) return true
+  return hostDomHasFormattingMarkup(host, registry)
 }
 
 /**
@@ -152,15 +150,11 @@ export function hostRichTextMatchesYText(
   doc: Document,
   registry: InlineFormatRegistry = defaultInlineFormatRegistry
 ): boolean {
-  if (textRunsToPlainText(getBlockTextRuns(host, registry)) !== yText.toString()) {
-    return false
-  }
-  const domFormatted = hostHasInlineAttributes(host, registry)
-  const yFormatted = yTextHasInlineAttributes(yText)
-  if (domFormatted !== yFormatted) {
-    return false
-  }
-  return textRunsEqual(getBlockTextRuns(host, registry), textRunsFromYText(yText, doc, registry))
+  const hostRuns = getBlockTextRuns(host, registry)
+  if (textRunsToPlainText(hostRuns) !== yText.toString()) return false
+  const yContent = describeYTextContent(yText, doc, registry)
+  if (hostHasInlineAttributes(host, registry, hostRuns) !== yContent.rawFormatted) return false
+  return textRunsEqual(hostRuns, yContent.runs)
 }
 
 /**
@@ -198,7 +192,7 @@ export function recoverHostFromCanonicalYText(
     return { hostText, yText: canonical, action: 'none', diagnostic }
   }
 
-  const hostLength = getOperationTextLength(host)
+  const hostLength = hostText.length
   const operations =
     hostLength === 0
       ? [{ type: 'insertText' as const, index: 0, text: canonical }]
@@ -256,8 +250,9 @@ export function adoptLocalHostFormatsToYText(
   const doc = host.ownerDocument
   if (!doc) return
   if (yTextHasInlineAttributes(yText)) return
-  if (!hostHasInlineAttributes(host, registry)) return
-  if (textRunsToPlainText(getBlockTextRuns(host, registry)) !== yText.toString()) return
+  const hostRuns = getBlockTextRuns(host, registry)
+  if (!hostHasInlineAttributes(host, registry, hostRuns)) return
+  if (textRunsToPlainText(hostRuns) !== yText.toString()) return
 
   const apply = () => applyLocalDomFormatsToYText(yText, host, doc, registry)
   if (transactionOrigin && yText.doc) {

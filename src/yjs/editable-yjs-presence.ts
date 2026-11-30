@@ -9,6 +9,7 @@ import {
   PRESENCE_STATE_KEY,
   type PresencePayloadV1
 } from './presence-payload.js'
+import { observeHostDisconnect } from './host-disconnect.js'
 import { offsetsToRelativePositionJson, resolvePresenceSelection } from './relative-position.js'
 import {
   defaultPresenceRenderer,
@@ -79,7 +80,8 @@ export class EditableYjsPresence {
   private readonly onHostBlur: () => void
   private readonly onScrollOrResize: () => void
   private readonly onYTextChange: () => void
-  private disconnectObserver: MutationObserver | null = null
+  private unobserveHost: (() => void) | null = null
+  private renderFrame: number | null = null
 
   constructor(options: EditableYjsPresenceOptions) {
     validatePresenceOptions(options)
@@ -141,11 +143,15 @@ export class EditableYjsPresence {
       clearTimeout(this.throttleTimer)
       this.throttleTimer = null
     }
+    if (this.renderFrame !== null) {
+      cancelAnimationFrame(this.renderFrame)
+      this.renderFrame = null
+    }
 
     this.awareness.setLocalStateField(PRESENCE_STATE_KEY, null)
     this.detachListeners()
-    this.disconnectObserver?.disconnect()
-    this.disconnectObserver = null
+    this.unobserveHost?.()
+    this.unobserveHost = null
     this.renderer.destroy?.(getOrCreatePresenceLayer(this.host))
     removePresenceLayer(this.host)
   }
@@ -163,14 +169,9 @@ export class EditableYjsPresence {
 
   /** Cleans up when the host node is removed without an explicit {@link destroy}. */
   private attachHostDisconnectObserver(): void {
-    if (typeof MutationObserver === 'undefined') return
-    const root = this.doc.documentElement
-    if (!root) return
-
-    this.disconnectObserver = new MutationObserver(() => {
-      if (!this.destroyed && !this.host.isConnected) this.destroy()
+    this.unobserveHost = observeHostDisconnect(this.host, () => {
+      if (!this.destroyed) this.destroy()
     })
-    this.disconnectObserver.observe(root, { childList: true, subtree: true })
   }
 
   private attachListeners(): void {
@@ -207,8 +208,9 @@ export class EditableYjsPresence {
   }
 
   private scheduleRender(): void {
-    if (this.destroyed) return
-    requestAnimationFrame(() => {
+    if (this.destroyed || this.renderFrame !== null) return
+    this.renderFrame = requestAnimationFrame(() => {
+      this.renderFrame = null
       if (!this.destroyed) this.renderRemotePresences()
     })
   }

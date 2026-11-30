@@ -1,4 +1,8 @@
-import { createOperationRange } from '../operation-offset.js'
+import {
+  createOperationRange,
+  indexHostOperations,
+  type HostOperationIndex
+} from '../operation-offset.js'
 import type { ResolvedAnnotationRange } from './annotation-types.js'
 
 export interface AnnotationRendererContext {
@@ -59,6 +63,7 @@ export function defaultAnnotationRenderer(context: AnnotationRendererContext): v
   const hostDoc = host.ownerDocument
   if (!host.isConnected) return
 
+  const index = indexHostOperations(host)
   const list = hostDoc.createElement('ul')
   list.className = 'editable-yjs-annotation-list'
   list.setAttribute('role', 'list')
@@ -85,7 +90,7 @@ export function defaultAnnotationRenderer(context: AnnotationRendererContext): v
     }
 
     try {
-      renderRangeHighlights(hostDoc, layer, host, annotation)
+      renderRangeHighlights(hostDoc, layer, host, annotation, index)
       list.appendChild(createActiveListItem(hostDoc, annotation))
     } catch {
       list.appendChild(createOrphanListItem(hostDoc, annotation))
@@ -101,19 +106,20 @@ function renderRangeHighlights(
   doc: Document,
   layer: HTMLElement,
   host: HTMLElement,
-  annotation: ResolvedAnnotationRange
+  annotation: ResolvedAnnotationRange,
+  index: HostOperationIndex
 ): void {
   const color = TYPE_COLORS[annotation.type]
   const label = buildAccessibleLabel(annotation)
 
   if (annotation.collapsed) {
-    appendMarker(doc, layer, host, annotation.anchor, color, label, annotation.id)
+    appendMarker(doc, layer, host, annotation.anchor, color, label, annotation.id, index)
     return
   }
 
-  const range = createOperationRange(host, annotation.anchor, annotation.head)
+  const range = createOperationRange(host, annotation.anchor, annotation.head, index)
   const rects = Array.from(range.getClientRects())
-  rects.forEach((rect, index) => {
+  rects.forEach((rect, rectIndex) => {
     if (rect.width === 0 && rect.height === 0) return
     const highlight = doc.createElement('div')
     highlight.className = 'editable-yjs-annotation-highlight'
@@ -129,12 +135,12 @@ function renderRangeHighlights(
       backgroundColor: color,
       opacity: '0.28',
       pointerEvents: 'none',
-      outline: index === 0 ? `1px solid ${color}` : 'none'
+      outline: rectIndex === 0 ? `1px solid ${color}` : 'none'
     })
     layer.appendChild(highlight)
   })
 
-  appendMarker(doc, layer, host, annotation.head, color, label, `${annotation.id}-head`)
+  appendMarker(doc, layer, host, annotation.head, color, label, `${annotation.id}-head`, index)
 }
 
 function appendMarker(
@@ -144,9 +150,10 @@ function appendMarker(
   offset: number,
   color: string,
   label: string,
-  id: string
+  id: string,
+  index: HostOperationIndex
 ): void {
-  const range = createOperationRange(host, offset, offset)
+  const range = createOperationRange(host, offset, offset, index)
   const rect = primaryRect(range)
   if (!rect) return
 

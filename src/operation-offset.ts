@@ -17,6 +17,30 @@ interface OperationSegment {
   kind: 'text' | 'lineBreak'
 }
 
+/** Reusable segment list for one synchronous read of a host. Invalid after the host DOM changes. */
+export interface HostOperationIndex {
+  host: HTMLElement
+  segments: OperationSegment[]
+}
+
+export function indexHostOperations(host: HTMLElement): HostOperationIndex {
+  return { host, segments: collectOperationSegments(host) }
+}
+
+function segmentsFor(host: HTMLElement, index?: HostOperationIndex): OperationSegment[] {
+  if (index && index.host === host) return index.segments
+  return collectOperationSegments(host)
+}
+
+function refreshSegments(
+  host: HTMLElement,
+  index: HostOperationIndex | undefined
+): OperationSegment[] {
+  const segments = collectOperationSegments(host)
+  if (index && index.host === host) index.segments = segments
+  return segments
+}
+
 function collectOperationSegments(host: HTMLElement): OperationSegment[] {
   const segments: OperationSegment[] = []
   let offset = 0
@@ -65,12 +89,21 @@ export function getOperationTextLength(host: HTMLElement): number {
 
 export function resolveOperationBoundary(
   host: HTMLElement,
-  operationOffset: number
+  operationOffset: number,
+  index?: HostOperationIndex
 ): OperationBoundary {
   const doc = host.ownerDocument
   if (!doc) throw new Error('Host requires ownerDocument')
 
-  const segments = collectOperationSegments(host)
+  const segments = segmentsFor(host, index)
+  return boundaryFromSegments(host, operationOffset, segments)
+}
+
+function boundaryFromSegments(
+  host: HTMLElement,
+  operationOffset: number,
+  segments: OperationSegment[]
+): OperationBoundary {
   const length = segments.length ? segments[segments.length - 1].end : 0
 
   if (operationOffset < 0 || operationOffset > length) {
@@ -169,14 +202,21 @@ function setRangeBoundary(
   }
 }
 
-export function createOperationRange(host: HTMLElement, start: number, end: number): Range {
+export function createOperationRange(
+  host: HTMLElement,
+  start: number,
+  end: number,
+  index?: HostOperationIndex
+): Range {
   const doc = host.ownerDocument
   if (!doc) throw new Error('Host requires ownerDocument')
 
   const range = doc.createRange()
   const collapsed = start === end
-  const startBoundary = resolveOperationBoundary(host, start)
-  const endBoundary = resolveOperationBoundary(host, end)
+  let segments = segmentsFor(host, index)
+  const startBoundary = boundaryFromSegments(host, start, segments)
+  if (segments.length === 0) segments = refreshSegments(host, index)
+  const endBoundary = boundaryFromSegments(host, end, segments)
 
   setRangeBoundary(range, startBoundary, 'start', collapsed)
   setRangeBoundary(range, endBoundary, 'end', collapsed)
@@ -196,11 +236,12 @@ function mapTextNodeOffset(node: Text, offset: number): number {
 export function domPointToOperationOffset(
   host: HTMLElement,
   container: Node,
-  offset: number
+  offset: number,
+  index?: HostOperationIndex
 ): number | undefined {
   if (!host.contains(container)) return undefined
 
-  const segments = collectOperationSegments(host)
+  const segments = segmentsFor(host, index)
 
   if (container.nodeType === nodeType.elementNode && (container as Element).nodeName === 'BR') {
     const segment = segments.find((entry) => entry.kind === 'lineBreak' && entry.node === container)
@@ -226,8 +267,9 @@ export function domRangeToOperationOffsets(
 ): { start: number; end: number } | undefined {
   if (!host.contains(range.commonAncestorContainer)) return undefined
 
-  const start = domPointToOperationOffset(host, range.startContainer, range.startOffset)
-  const end = domPointToOperationOffset(host, range.endContainer, range.endOffset)
+  const index = indexHostOperations(host)
+  const start = domPointToOperationOffset(host, range.startContainer, range.startOffset, index)
+  const end = domPointToOperationOffset(host, range.endContainer, range.endOffset, index)
   if (start === undefined || end === undefined) return undefined
   return { start, end }
 }

@@ -5,6 +5,7 @@ import { diffToOperations } from './operation-diff.js'
 import { getBlockOperationText } from './operation-text-model.js'
 import { captureSelectionSnapshot, collapsedOffset, selectionSpan } from './operation-selection.js'
 import { predictOperationsFromBeforeInput } from './operation-input-predict.js'
+import { textAttributesEqual } from './inline-format-codec.js'
 import { resolveSmartQuoteOperation } from './smartQuotes.js'
 import type {
   EditableOperation,
@@ -47,11 +48,15 @@ export class OperationCapture {
   private applyingSmartQuote = new WeakSet<HTMLElement>()
   private applyingRemote = new WeakSet<HTMLElement>()
 
-  syncConfirmedState(block: HTMLElement, selectionWatcher: SelectionWatcher): void {
-    const cursorOrSelection = selectionWatcher.getFreshSelection()
+  syncConfirmedState(
+    block: HTMLElement,
+    selectionWatcher: SelectionWatcher,
+    known?: { text?: string; selection?: SelectionSnapshot }
+  ): void {
     this.confirmed.set(block, {
-      text: getBlockOperationText(block),
-      selection: captureSelectionSnapshot(block, cursorOrSelection)
+      text: known?.text ?? getBlockOperationText(block),
+      selection:
+        known?.selection ?? captureSelectionSnapshot(block, selectionWatcher.getFreshSelection())
     })
   }
 
@@ -179,7 +184,10 @@ export class OperationCapture {
         : diffToOperations(textBefore, textAfter)
 
     if (operations.length === 0) {
-      this.syncConfirmedState(block, selectionWatcher)
+      this.syncConfirmedState(block, selectionWatcher, {
+        text: textAfter,
+        selection: selectionAfter
+      })
       return false
     }
 
@@ -352,5 +360,27 @@ function predictedMatchesDiff(
 ): boolean {
   const fromDiff = diffToOperations(textBefore, textAfter)
   if (fromDiff.length !== predicted.length) return false
-  return JSON.stringify(fromDiff) === JSON.stringify(predicted)
+  for (let i = 0; i < fromDiff.length; i += 1) {
+    if (!operationsEqual(fromDiff[i], predicted[i])) return false
+  }
+  return true
+}
+
+function operationsEqual(left: EditableOperation, right: EditableOperation): boolean {
+  if (left.type !== right.type || left.index !== right.index) return false
+  if (left.type === 'deleteText' && right.type === 'deleteText') return left.length === right.length
+  if (left.type === 'insertText' && right.type === 'insertText') {
+    return left.text === right.text && textAttributesEqual(left.attributes, right.attributes)
+  }
+  if (left.type === 'replaceText' && right.type === 'replaceText') {
+    return (
+      left.length === right.length &&
+      left.text === right.text &&
+      textAttributesEqual(left.attributes, right.attributes)
+    )
+  }
+  if (left.type === 'setTextAttributes' && right.type === 'setTextAttributes') {
+    return left.length === right.length && textAttributesEqual(left.attributes, right.attributes)
+  }
+  return false
 }

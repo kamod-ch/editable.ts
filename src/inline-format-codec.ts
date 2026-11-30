@@ -183,7 +183,7 @@ export interface InlineFormatRegistryOptions {
 /** Registry mapping DOM inline marks to canonical delta / operation attributes. */
 export class InlineFormatRegistry {
   private codecs = new Map<FormatKey, InlineFormatCodec>()
-  private tagToCodec = new Map<string, InlineFormatCodec>()
+  private tagToCodecs = new Map<string, InlineFormatCodec[]>()
   private wrapperOrder: string[]
 
   constructor(options?: InlineFormatRegistryOptions | readonly InlineFormatCodec[]) {
@@ -200,9 +200,17 @@ export class InlineFormatRegistry {
   }
 
   register(codec: InlineFormatCodec): void {
+    for (const registered of this.tagToCodecs.values()) {
+      const previousIndex = registered.findIndex(({ yjsKey }) => yjsKey === codec.yjsKey)
+      if (previousIndex >= 0) registered.splice(previousIndex, 1)
+    }
+
     this.codecs.set(codec.yjsKey, codec)
     for (const tag of codec.domTags) {
-      this.tagToCodec.set(tag.toLowerCase(), codec)
+      const normalizedTag = tag.toLowerCase()
+      const registered = this.tagToCodecs.get(normalizedTag) ?? []
+      registered.push(codec)
+      this.tagToCodecs.set(normalizedTag, registered)
     }
     if (!this.wrapperOrder.includes(codec.yjsKey)) {
       this.wrapperOrder.push(codec.yjsKey)
@@ -214,7 +222,12 @@ export class InlineFormatRegistry {
   }
 
   codecForTag(tagName: string): InlineFormatCodec | undefined {
-    return this.tagToCodec.get(tagName.toLowerCase())
+    const codecs = this.tagToCodecs.get(tagName.toLowerCase())
+    return codecs?.[codecs.length - 1]
+  }
+
+  codecsForTag(tagName: string): readonly InlineFormatCodec[] {
+    return this.tagToCodecs.get(tagName.toLowerCase()) ?? []
   }
 
   registeredKeys(): FormatKey[] {
@@ -236,12 +249,10 @@ export class InlineFormatRegistry {
   readDomStack(elements: readonly Element[], doc: Document): TextAttributes {
     const attributes: TextAttributes = {}
     for (const element of elements) {
-      for (const codec of this.codecs.values()) {
+      for (const codec of this.codecsForTag(element.nodeName)) {
         if (attributes[codec.yjsKey] !== undefined) continue
         const value = codec.readDomElement(element, doc)
-        if (value !== undefined) {
-          attributes[codec.yjsKey] = value
-        }
+        if (value !== undefined) attributes[codec.yjsKey] = value
       }
     }
     return attributes
@@ -344,6 +355,32 @@ export class InlineFormatRegistry {
     }
     return true
   }
+}
+
+export function textAttributesEqual(
+  left: TextAttributes | undefined,
+  right: TextAttributes | undefined
+): boolean {
+  const a = left ?? {}
+  const b = right ?? {}
+  const keys = Object.keys(a)
+  if (keys.length !== Object.keys(b).length) return false
+  for (const key of keys) {
+    if (!Object.prototype.hasOwnProperty.call(b, key)) return false
+    if (!attributeValueEqual(a[key], b[key])) return false
+  }
+  return true
+}
+
+function attributeValueEqual(
+  left: JsonValue | null | undefined,
+  right: JsonValue | null | undefined
+): boolean {
+  if (left === right) return true
+  if (typeof left !== 'object' || typeof right !== 'object' || left === null || right === null) {
+    return false
+  }
+  return JSON.stringify(left) === JSON.stringify(right)
 }
 
 export const defaultInlineFormatRegistry = new InlineFormatRegistry()

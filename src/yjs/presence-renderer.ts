@@ -1,4 +1,8 @@
-import { createOperationRange } from '../operation-offset.js'
+import {
+  createOperationRange,
+  indexHostOperations,
+  type HostOperationIndex
+} from '../operation-offset.js'
 
 export interface RemotePresenceView {
   clientId: number
@@ -65,6 +69,7 @@ export function defaultPresenceRenderer(context: PresenceRendererContext): void 
 
   if (!host.isConnected) return
 
+  const index = indexHostOperations(host)
   for (const presence of presences) {
     if (!presence.focused) continue
 
@@ -74,10 +79,10 @@ export function defaultPresenceRenderer(context: PresenceRendererContext): void 
 
     try {
       if (collapsed) {
-        renderCaret(hostDoc, layer, host, start, presence, reducedMotion)
+        renderCaret(hostDoc, layer, host, start, presence, reducedMotion, index)
       } else {
-        renderSelection(hostDoc, layer, host, start, end, presence)
-        renderCaret(hostDoc, layer, host, presence.head, presence, reducedMotion)
+        renderSelection(hostDoc, layer, host, start, end, presence, index)
+        renderCaret(hostDoc, layer, host, presence.head, presence, reducedMotion, index)
       }
     } catch {
       // Invalid range after concurrent edits — skip this presence view.
@@ -91,9 +96,10 @@ function renderCaret(
   host: HTMLElement,
   offset: number,
   presence: RemotePresenceView,
-  reducedMotion: boolean
+  reducedMotion: boolean,
+  index: HostOperationIndex
 ): void {
-  const range = createOperationRange(host, offset, offset)
+  const range = createOperationRange(host, offset, offset, index)
   const rect = primaryRect(range)
   if (!rect) return
 
@@ -142,9 +148,10 @@ function renderSelection(
   host: HTMLElement,
   start: number,
   end: number,
-  presence: RemotePresenceView
+  presence: RemotePresenceView,
+  index: HostOperationIndex
 ): void {
-  const range = createOperationRange(host, start, end)
+  const range = createOperationRange(host, start, end, index)
   const rects = Array.from(range.getClientRects())
 
   for (const rect of rects) {

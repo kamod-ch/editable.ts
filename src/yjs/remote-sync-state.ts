@@ -1,6 +1,10 @@
 import { getBlockOperationText } from '../operation-text-model.js'
 import type { EditableOperation } from '../operation-types.js'
-import { defaultInlineFormatRegistry, type InlineFormatRegistry } from './inline-format-codec.js'
+import {
+  defaultInlineFormatRegistry,
+  textAttributesEqual,
+  type InlineFormatRegistry
+} from '../inline-format-codec.js'
 import { getBlockTextRuns, type TextRun } from './dom-text-runs.js'
 import type { TextAttributes } from '../operation-types.js'
 import type { YTextDeltaOp } from './ytext-delta-to-operations.js'
@@ -21,33 +25,44 @@ export interface RemoteSyncDiagnostics {
   operationCount?: number
 }
 
+export interface YTextContentSnapshot {
+  runs: TextRun[]
+  /** True when the raw delta carries attributes, including keys dropped by sanitizing. */
+  rawFormatted: boolean
+}
+
+export function describeYTextContent(
+  yText: Y.Text,
+  doc: Document,
+  registry: InlineFormatRegistry = defaultInlineFormatRegistry
+): YTextContentSnapshot {
+  const runs: TextRun[] = []
+  let rawFormatted = false
+  for (const op of yText.toDelta() as Array<{
+    insert?: string | unknown
+    attributes?: Record<string, unknown>
+  }>) {
+    if (op.attributes && Object.keys(op.attributes).length > 0) rawFormatted = true
+    if (typeof op.insert !== 'string' || op.insert.length === 0) continue
+    const attributes = registry.sanitizeDeltaAttributes(op.attributes, doc) ?? {}
+    runs.push({ text: op.insert, attributes: { ...attributes } })
+  }
+  return { runs, rawFormatted }
+}
+
 export function textRunsFromYText(
   yText: Y.Text,
   doc: Document,
   registry: InlineFormatRegistry = defaultInlineFormatRegistry
 ): TextRun[] {
-  const runs: TextRun[] = []
-  for (const op of yText.toDelta() as Array<{
-    insert?: string | unknown
-    attributes?: Record<string, unknown>
-  }>) {
-    if (typeof op.insert !== 'string' || op.insert.length === 0) continue
-    const attributes = registry.sanitizeDeltaAttributes(op.attributes, doc) ?? {}
-    runs.push({ text: op.insert, attributes: { ...attributes } })
-  }
-  return runs
+  return describeYTextContent(yText, doc, registry).runs
 }
 
 export function textRunsEqual(a: readonly TextRun[], b: readonly TextRun[]): boolean {
   if (a.length !== b.length) return false
   for (let i = 0; i < a.length; i += 1) {
     if (a[i].text !== b[i].text) return false
-    const left = a[i].attributes
-    const right = b[i].attributes
-    const keys = new Set([...Object.keys(left), ...Object.keys(right)])
-    for (const key of keys) {
-      if (JSON.stringify(left[key]) !== JSON.stringify(right[key])) return false
-    }
+    if (!textAttributesEqual(a[i].attributes, b[i].attributes)) return false
   }
   return true
 }
@@ -97,43 +112,34 @@ export function hostMatchesCanonicalSnapshot(
 
 /** Simulates a Y.Text delta on plain text — used to verify incremental apply targets. */
 export function applyDeltaToText(text: string, delta: readonly YTextDeltaOp[]): string {
-  let result = text
-  let index = 0
+  const parts: string[] = []
+  let origin = 0
 
   for (const op of delta) {
     if (op.retain !== undefined) {
-      index += op.retain
+      parts.push(text.slice(origin, origin + op.retain))
+      origin += op.retain
       continue
     }
     if (op.delete !== undefined && op.delete > 0) {
-      result = result.slice(0, index) + result.slice(index + op.delete)
+      origin += op.delete
       continue
     }
     if (typeof op.insert === 'string' && op.insert.length > 0) {
-      result = result.slice(0, index) + op.insert + result.slice(index)
-      index += op.insert.length
+      parts.push(op.insert)
     }
   }
 
-  return result
+  if (origin < text.length) parts.push(text.slice(origin))
+  return parts.join('')
 }
 
-function attributesEqual(a: TextAttributes, b: TextAttributes): boolean {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
-  for (const key of keys) {
-    if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) return false
-  }
-  return true
-}
-
-function hostAttributesAtRange(
-  host: HTMLElement,
+function attributesAtRuns(
+  runs: readonly TextRun[],
   index: number,
-  length: number,
-  registry: InlineFormatRegistry
+  length: number
 ): TextAttributes | null {
   if (length === 0) return {}
-  const runs = getBlockTextRuns(host, registry)
   let offset = 0
   let merged: TextAttributes | undefined
 
@@ -143,7 +149,7 @@ function hostAttributesAtRange(
     offset = end
     if (end <= index || start >= index + length) continue
 
-    if (merged && !attributesEqual(merged, run.attributes)) {
+    if (merged && !textAttributesEqual(merged, run.attributes)) {
       return null
     }
     merged = run.attributes
@@ -163,13 +169,14 @@ export function buildFormatRepairOperations(
   registry: InlineFormatRegistry = defaultInlineFormatRegistry
 ): EditableOperation[] {
   const yRuns = textRunsFromYText(yText, doc, registry)
+  const hostRuns = getBlockTextRuns(host, registry)
   const operations: EditableOperation[] = []
   let index = 0
 
   for (const yRun of yRuns) {
     const len = yRun.text.length
-    const hostAttrs = hostAttributesAtRange(host, index, len, registry)
-    if (hostAttrs === null || !attributesEqual(hostAttrs, yRun.attributes)) {
+    const hostAttrs = attributesAtRuns(hostRuns, index, len)
+    if (hostAttrs === null || !textAttributesEqual(hostAttrs, yRun.attributes)) {
       const attributes: TextAttributes = { ...yRun.attributes }
       for (const key of Object.keys(hostAttrs ?? {})) {
         if (!(key in yRun.attributes)) {

@@ -694,6 +694,9 @@ export default class Dispatcher {
       const rangeContainer = selectionWatcher.getFreshRange()
       if (!rangeContainer.host && !selectionWatcher.currentRange?.host) return
 
+      const previous = selectionWatcher.currentRange
+      if (previous && !rangeContainer.isDifferentFrom(previous)) return
+
       const cursor = selectionWatcher.getSelectionFromRangeContainer(rangeContainer)
       this.notifySelectionBoundary(cursor, evt)
 

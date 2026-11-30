@@ -1,0 +1,16 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    uses: kamod-ch/.github/.github/workflows/release.yml@eba78e8929dfdfb5569bbafa10cb42dad25ef14e
+    secrets:
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}

@@ -1,4 +1,3 @@
-import { getBlockOperationText } from './operation-text-model.js'
 import { OPERATION_LINE_BREAK } from './operation-types.js'
 import {
   collapsedOffset,
@@ -38,7 +37,7 @@ export function predictOperationsFromBeforeInput(
   const inputType = inputEvent.inputType
   if (!isTextInputType(inputType)) return undefined
 
-  const span = resolveMutationSpan(host, inputEvent, selectionBefore)
+  const span = resolveMutationSpan(host, inputEvent, selectionBefore, textBefore)
   if (!span) return undefined
 
   return buildOperationsForInputType(inputType, inputEvent.data ?? '', span, textBefore)
@@ -47,7 +46,8 @@ export function predictOperationsFromBeforeInput(
 function resolveMutationSpan(
   host: HTMLElement,
   inputEvent: InputEvent,
-  selectionBefore: SelectionSnapshot
+  selectionBefore: SelectionSnapshot,
+  textBefore: string
 ): { start: number; end: number } | undefined {
   if (supportsTargetRanges(inputEvent)) {
     const ranges = inputEvent.getTargetRanges()
@@ -58,7 +58,7 @@ function resolveMutationSpan(
 
   const { start, end } = selectionSpan(selectionBefore)
   const collapsed = collapsedOffset(selectionBefore)
-  const textLength = getBlockOperationText(host).length
+  const textLength = textBefore.length
 
   switch (inputEvent.inputType) {
     case 'insertText':

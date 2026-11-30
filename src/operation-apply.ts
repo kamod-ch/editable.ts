@@ -5,7 +5,7 @@ import { validateOperationBatch, OperationValidationError } from './operation-va
 import { setSelectionFromSnapshot } from './operation-selection.js'
 import { OPERATION_LINE_BREAK } from './operation-types.js'
 import { getHostFormatRegistry } from './host-policy.js'
-import type { InlineFormatRegistry } from './inline-format-codec.js'
+import { textAttributesEqual, type InlineFormatRegistry } from './inline-format-codec.js'
 import type {
   EditableOperation,
   EditableOperationBatch,
@@ -44,14 +44,6 @@ function textToInsertFragment(
   })
 
   return fragment
-}
-
-function textAttributesEqual(a: TextAttributes, b: TextAttributes): boolean {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
-  for (const key of keys) {
-    if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) return false
-  }
-  return true
 }
 
 function coalesceTextRuns(runs: TextRun[]): TextRun[] {
@@ -201,7 +193,37 @@ function applySingleOperation(
       applySetTextAttributes(host, appliedIndex, op.length, op.attributes)
       break
   }
+}
 
+function isAttributeOnlyBatch(operations: readonly EditableOperation[]): boolean {
+  return operations.length > 0 && operations.every((op) => op.type === 'setTextAttributes')
+}
+
+function applyAttributeOnlyBatch(
+  host: HTMLElement,
+  operations: readonly EditableOperation[]
+): void {
+  const registry = getHostFormatRegistry(host)
+  let runs = getBlockTextRuns(host, registry)
+  for (const op of operations) {
+    if (op.type !== 'setTextAttributes' || op.length === 0) continue
+    runs = applyAttributesToRunSpan(runs, op.index, op.index + op.length, op.attributes, registry)
+  }
+  renderTextRunsToHost(host, runs, registry)
+  host.normalize()
+}
+
+function applyIndexedOperations(
+  host: HTMLElement,
+  operations: readonly EditableOperation[],
+  indexFor: (op: EditableOperation) => number
+): void {
+  if (operations.length === 0) return
+  if (isAttributeOnlyBatch(operations)) {
+    applyAttributeOnlyBatch(host, operations)
+    return
+  }
+  for (const op of operations) applySingleOperation(host, op, indexFor(op))
   host.normalize()
 }
 
@@ -217,9 +239,7 @@ export function applyLiveOperationBatchToDom(
     selectionBefore?: SelectionSnapshot
   } = {}
 ): void {
-  for (const op of batch.operations) {
-    applySingleOperation(host, op, op.index)
-  }
+  applyIndexedOperations(host, batch.operations, (op) => op.index)
 
   const targetSelection =
     batch.selectionAfter ??
@@ -242,24 +262,27 @@ export function applyOperationBatchToDom(
 ): void {
   validateOperationBatch(host, batch)
 
-  let delta = 0
-  for (const op of batch.operations) {
-    const appliedIndex = op.index + delta
-    applySingleOperation(host, op, appliedIndex)
-
-    switch (op.type) {
-      case 'insertText':
-        delta += op.text.length
-        break
-      case 'deleteText':
-        delta -= op.length
-        break
-      case 'replaceText':
-        delta += op.text.length - op.length
-        break
-      default:
-        break
+  if (isAttributeOnlyBatch(batch.operations)) {
+    applyAttributeOnlyBatch(host, batch.operations)
+  } else if (batch.operations.length > 0) {
+    let delta = 0
+    for (const op of batch.operations) {
+      applySingleOperation(host, op, op.index + delta)
+      switch (op.type) {
+        case 'insertText':
+          delta += op.text.length
+          break
+        case 'deleteText':
+          delta -= op.length
+          break
+        case 'replaceText':
+          delta += op.text.length - op.length
+          break
+        default:
+          break
+      }
     }
+    host.normalize()
   }
 
   const targetSelection =

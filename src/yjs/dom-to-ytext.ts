@@ -6,7 +6,8 @@ import {
   textRunsToPlainText,
   type TextRun
 } from './dom-text-runs.js'
-import { defaultInlineFormatRegistry, type InlineFormatRegistry } from './inline-format-codec.js'
+import { textAttributesEqual, type InlineFormatRegistry } from '../inline-format-codec.js'
+import { defaultInlineFormatRegistry } from './inline-format-codec.js'
 import type { EditableOperation, TextAttributes } from '../operation-types.js'
 import { textRunsEqual, textRunsFromYText } from './remote-sync-state.js'
 
@@ -96,14 +97,6 @@ export function hostTextMatchesYText(
   return textRunsToPlainText(runs) === yText.toString()
 }
 
-function attributesEqual(a: TextAttributes, b: TextAttributes): boolean {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
-  for (const key of keys) {
-    if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) return false
-  }
-  return true
-}
-
 /** Builds a Y.Text format map that applies `target` over `current` (null removes keys). */
 export function buildYTextFormatMapFromHostAttributes(
   target: TextAttributes,
@@ -142,7 +135,7 @@ function applyRunAlignedFormatPatches(
 
   for (let i = 0; i < hostRuns.length; i += 1) {
     const len = hostRuns[i].text.length
-    if (!attributesEqual(hostRuns[i].attributes, yRuns[i].attributes)) {
+    if (!textAttributesEqual(hostRuns[i].attributes, yRuns[i].attributes)) {
       const format = buildYTextFormatMapFromHostAttributes(
         hostRuns[i].attributes,
         yRuns[i].attributes,
@@ -176,7 +169,7 @@ function applyCharLevelFormatPatches(
   while (index < length) {
     const hostAttr = hostChars[index] ?? {}
     const yAttr = yChars[index] ?? {}
-    if (attributesEqual(hostAttr, yAttr)) {
+    if (textAttributesEqual(hostAttr, yAttr)) {
       index += 1
       continue
     }
@@ -184,8 +177,8 @@ function applyCharLevelFormatPatches(
     const start = index
     while (
       index < length &&
-      attributesEqual(hostChars[index] ?? {}, hostAttr) &&
-      !attributesEqual(hostChars[index] ?? {}, yChars[index] ?? {})
+      textAttributesEqual(hostChars[index] ?? {}, hostAttr) &&
+      !textAttributesEqual(hostChars[index] ?? {}, yChars[index] ?? {})
     ) {
       index += 1
     }

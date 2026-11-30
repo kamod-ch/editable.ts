@@ -12,6 +12,7 @@ import {
   type AnnotationRenderer
 } from './annotation-renderer.js'
 import { AnnotationStore } from './annotation-store.js'
+import { observeHostDisconnect } from './host-disconnect.js'
 import { offsetsToRelativePositionJson } from './relative-position.js'
 export interface EditableYjsAnnotationsOptions {
   editable: Editable
@@ -45,7 +46,8 @@ export class EditableYjsAnnotations {
   private readonly doc: Document
   private readonly win: Window
   private unobserveStore: (() => void) | null = null
-  private disconnectObserver: MutationObserver | null = null
+  private unobserveHost: (() => void) | null = null
+  private renderFrame: number | null = null
 
   private readonly onStoreChange: () => void
   private readonly onYTextChange: () => void
@@ -82,9 +84,13 @@ export class EditableYjsAnnotations {
   destroy(): void {
     if (this.destroyed) return
     this.destroyed = true
+    if (this.renderFrame !== null) {
+      cancelAnimationFrame(this.renderFrame)
+      this.renderFrame = null
+    }
     this.detachListeners()
-    this.disconnectObserver?.disconnect()
-    this.disconnectObserver = null
+    this.unobserveHost?.()
+    this.unobserveHost = null
     this.renderer.destroy?.(getOrCreateAnnotationLayer(this.host))
     removeAnnotationLayer(this.host)
   }
@@ -163,23 +169,18 @@ export class EditableYjsAnnotations {
   }
 
   private attachHostDisconnectObserver(): void {
-    if (typeof MutationObserver === 'undefined') return
-    const root = this.doc.documentElement
-    if (!root) return
-
-    this.disconnectObserver = new MutationObserver(() => {
-      if (!this.destroyed && !this.host.isConnected) this.destroy()
+    this.unobserveHost = observeHostDisconnect(this.host, () => {
+      if (!this.destroyed) this.destroy()
     })
-    this.disconnectObserver.observe(root, { childList: true, subtree: true })
   }
 
   private scheduleRender(): void {
-    if (this.destroyed) return
-    requestAnimationFrame(() => {
-      if (!this.destroyed) {
-        this.reconcileOrphanedStatuses()
-        this.render()
-      }
+    if (this.destroyed || this.renderFrame !== null) return
+    this.renderFrame = requestAnimationFrame(() => {
+      this.renderFrame = null
+      if (this.destroyed) return
+      this.reconcileOrphanedStatuses()
+      this.render()
     })
   }
 

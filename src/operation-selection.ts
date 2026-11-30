@@ -2,7 +2,8 @@ import { toCharacterRange } from './util/dom.js'
 import {
   createOperationRange,
   domPointToOperationOffset,
-  domRangeToOperationOffsets
+  domRangeToOperationOffsets,
+  indexHostOperations
 } from './operation-offset.js'
 import type { SelectionDirection, SelectionSnapshot } from './operation-types.js'
 import type Selection from './selection.js'
@@ -31,15 +32,18 @@ export function captureSelectionSnapshot(
     host.contains(browserSelection.anchorNode) &&
     host.contains(browserSelection.focusNode)
   ) {
+    const index = indexHostOperations(host)
     const anchor = domPointToOperationOffset(
       host,
       browserSelection.anchorNode,
-      browserSelection.anchorOffset
+      browserSelection.anchorOffset,
+      index
     )
     const head = domPointToOperationOffset(
       host,
       browserSelection.focusNode,
-      browserSelection.focusOffset
+      browserSelection.focusOffset,
+      index
     )
     if (anchor !== undefined && head !== undefined) {
       return {
@@ -79,14 +83,15 @@ export function setSelectionFromSnapshot(host: HTMLElement, snapshot: SelectionS
 
   const start = Math.min(snapshot.anchor, snapshot.head)
   const end = Math.max(snapshot.anchor, snapshot.head)
-  const startRange = createOperationRange(host, start, start)
+  const index = indexHostOperations(host)
+  const startRange = createOperationRange(host, start, start, index)
   const range = doc.createRange()
 
   if (start === end) {
     range.setStart(startRange.startContainer, startRange.startOffset)
     range.collapse(true)
   } else {
-    const endRange = createOperationRange(host, end, end)
+    const endRange = createOperationRange(host, end, end, index)
     range.setStart(startRange.startContainer, startRange.startOffset)
     range.setEnd(endRange.endContainer, endRange.endOffset)
   }

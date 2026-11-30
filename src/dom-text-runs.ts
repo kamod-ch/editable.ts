@@ -1,10 +1,10 @@
-import NodeIterator from './node-iterator.js'
 import * as nodeType from './node-type.js'
 import { stripInternalChars } from './operation-text-model.js'
 import { OPERATION_LINE_BREAK } from './operation-types.js'
 import type { TextAttributes } from './operation-types.js'
 import {
   defaultInlineFormatRegistry,
+  textAttributesEqual,
   type FormatKey,
   type InlineFormatRegistry
 } from './inline-format-codec.js'
@@ -17,19 +17,11 @@ export interface TextRun {
 function pushRun(runs: TextRun[], text: string, attributes: TextAttributes): void {
   if (!text) return
   const last = runs[runs.length - 1]
-  if (last && attributesEqual(last.attributes, attributes)) {
+  if (last && textAttributesEqual(last.attributes, attributes)) {
     last.text += text
     return
   }
   runs.push({ text, attributes: { ...attributes } })
-}
-
-function attributesEqual(a: TextAttributes, b: TextAttributes): boolean {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
-  for (const key of keys) {
-    if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) return false
-  }
-  return true
 }
 
 function inlineElementStack(node: Node, host: HTMLElement): Element[] {
@@ -53,39 +45,37 @@ export function hostDomHasFormattingMarkup(
   return selector ? Boolean(host.querySelector(selector)) : false
 }
 
-function collectTextRunsViaNodeIterator(
-  host: HTMLElement,
-  registry: InlineFormatRegistry
-): TextRun[] {
+function collectTextRuns(host: HTMLElement, registry: InlineFormatRegistry): TextRun[] {
   const doc = host.ownerDocument!
   const runs: TextRun[] = []
-  const iterator = new NodeIterator(host)
-  let next: Node | undefined
+  const stack: Element[] = []
 
-  while ((next = iterator.getNext())) {
-    if (next.nodeType === nodeType.elementNode) {
-      const element = next as Element
+  const visit = (node: Node): void => {
+    if (node.nodeType === nodeType.elementNode) {
+      const element = node as Element
+      if (element.getAttribute('data-editable') === 'remove') return
       if (element.nodeName === 'BR') {
-        pushRun(
-          runs,
-          OPERATION_LINE_BREAK,
-          registry.readDomStack(inlineElementStack(element, host), doc)
-        )
+        pushRun(runs, OPERATION_LINE_BREAK, registry.readDomStack(stack, doc))
+        return
       }
-      continue
+      const include = element !== host
+      if (include) stack.push(element)
+      for (let child = element.firstChild; child; child = child.nextSibling) visit(child)
+      if (include) stack.pop()
+      return
     }
 
-    if (next.nodeType === nodeType.textNode) {
-      const data = stripInternalChars((next as Text).data)
-      if (!data) continue
-      pushRun(runs, data, registry.readDomStack(inlineElementStack(next, host), doc))
-    }
+    if (node.nodeType !== nodeType.textNode) return
+    const data = stripInternalChars((node as Text).data)
+    if (!data) return
+    pushRun(runs, data, registry.readDomStack(stack, doc))
   }
 
+  visit(host)
   return runs
 }
 
-/** TreeWalker fallback when NodeIterator misses inline tags on live editable hosts. */
+/** TreeWalker fallback when the direct walk misses inline tags on live editable hosts. */
 function collectTextRunsViaTreeWalker(
   host: HTMLElement,
   registry: InlineFormatRegistry
@@ -115,7 +105,7 @@ export function getBlockTextRuns(
   host: HTMLElement,
   registry: InlineFormatRegistry = defaultInlineFormatRegistry
 ): TextRun[] {
-  const viaIterator = collectTextRunsViaNodeIterator(host, registry)
+  const viaIterator = collectTextRuns(host, registry)
   if (runsHaveInlineAttributes(viaIterator) || !hostDomHasFormattingMarkup(host, registry)) {
     return viaIterator
   }
