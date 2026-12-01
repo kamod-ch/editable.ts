@@ -137,6 +137,31 @@ describe('diff-algorithm:', function () {
       expect(result.length).toBeGreaterThan(0)
     })
 
+    it('should fall back to a coarse diff for large unrelated strings', function () {
+      const oldText = 'a'.repeat(1001)
+      const newText = 'b'.repeat(1001)
+      const result = computeDiff(oldText, newText)
+
+      expect(result).toEqual([
+        {
+          type: 'delete',
+          value: oldText,
+          oldStart: 0,
+          oldEnd: oldText.length,
+          newStart: 0,
+          newEnd: 0
+        },
+        {
+          type: 'insert',
+          value: newText,
+          oldStart: 0,
+          oldEnd: 0,
+          newStart: 0,
+          newEnd: newText.length
+        }
+      ])
+    })
+
     it('should reconstruct text correctly from operations', function () {
       const oldText = 'hello world'
       const newText = 'hello there'
