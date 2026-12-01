@@ -28,7 +28,9 @@ jobs:
 
   e2e:
     name: E2E (${{ matrix.browser }})
-    runs-on: ubuntu-latest
+    # Playwright 1.60 does not support the Ubuntu 26.04 image currently
+    # selected by ubuntu-latest. Pin a supported runner image.
+    runs-on: ubuntu-24.04
     needs: quality
     strategy:
       fail-fast: false
