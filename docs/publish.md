@@ -47,8 +47,9 @@ pnpm test:e2e
 3. Changesets creates or updates a release pull request containing the version bump and changelog updates.
 4. Review and merge the release pull request.
 5. The next release workflow run executes `pnpm changeset publish`.
-6. Changesets publishes `editable.ts` to npm, creates the Git tag, and creates the GitHub Release.
-7. npm records provenance through GitHub OIDC.
+6. Changesets publishes `editable.ts` to npm.
+7. The `ensure-github-release` job verifies the published npm version and idempotently creates any missing `v<version>` Git tag and GitHub Release.
+8. npm records provenance through GitHub OIDC.
 
 Do not manually edit the package version, create release tags, or run `npm publish` for the normal release flow.
 
@@ -86,4 +87,5 @@ The live demo at [kamod-ch.github.io/editable.ts/examples/](https://kamod-ch.git
 - **No release PR appears:** Confirm the merged change contains a `.changeset/*.md` file and `BOT_TOKEN` is available.
 - **Publish returns 403:** Check the npm Trusted Publisher owner, repository, and `release.yml` filename.
 - **OIDC/provenance failure:** Confirm the release job has `id-token: write`.
+- **Missing tag or GitHub Release:** Rerun the Release workflow. The idempotent `ensure-github-release` job recreates missing release metadata once the version is visible on npm.
 - **Version already exists:** Never republish the same version. Add a new patch changeset and release forward.
