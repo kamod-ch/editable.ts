@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+### Patch Changes
+
+- f8f86ba: updates
+
 All notable changes to this project will be documented in this file. Releases are managed with [Changesets](https://github.com/changesets/changesets).
 
 ## [Unreleased] — planned `1.3.0-beta.1`
