@@ -118,6 +118,7 @@
     "oxfmt": "^0.43.0",
     "oxlint": "^1.68.0",
     "playwright": "^1.60.0",
+    "preact": "11.2.0",
     "prismjs": "1.30.0",
     "prop-types": "15.8.1",
     "publint": "^0.3.12",
