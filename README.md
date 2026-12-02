@@ -1,13 +1,13 @@
 # editable.ts
 
 [![npm version](https://img.shields.io/npm/v/editable.ts.svg)](https://www.npmjs.com/package/editable.ts)
-[![GitHub stars](https://img.shields.io/github/stars/watzak/editable.ts?style=flat&logo=github)](https://github.com/watzak/editable.ts)
-[![CI](https://github.com/watzak/editable.ts/actions/workflows/ci.yml/badge.svg)](https://github.com/watzak/editable.ts/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/kamod-ch/editable.ts?style=flat&logo=github)](https://github.com/kamod-ch/editable.ts)
+[![CI](https://github.com/kamod-ch/editable.ts/actions/workflows/ci.yml/badge.svg)](https://github.com/kamod-ch/editable.ts/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![bundle size](https://img.shields.io/badge/gzip%20core-~2.7%20KB-brightgreen)](#bundle-size)
 
 <p align="center">
-  <a href="https://watzak.github.io/editable.ts/examples/">
+  <a href="https://kamod-ch.github.io/editable.ts/examples/">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset=".github/assets/demo.png">
       <img src=".github/assets/demo.gif" alt="editable.ts demo — text selection with floating formatting toolbar" width="860">
@@ -19,11 +19,11 @@
 
 editable.ts wraps the browser's native `contenteditable` with cross-browser Selection/Range handling, a typed event system, and optional highlighting — without imposing a document model. Forked from [editable.js](https://github.com/livingdocsIO/editable.js) and modernized with TypeScript, Vitest, and Vite.
 
-**[GitHub](https://github.com/watzak/editable.ts)** · **[Live demo](https://watzak.github.io/editable.ts/examples/)** · **[npm](https://www.npmjs.com/package/editable.ts)** · **[Migration from editable.js](docs/MIGRATION.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Architektur (DE)](docs/ARCHITECTURE-DE.md)** · **[Yjs binding (experimental)](docs/yjs-binding.md)** · **[API tiers](docs/PUBLIC_API_TIERS.md)** · **[Integration artifact (kamod-edit)](integration/kamod-edit-consumer/README.md)**
+**[GitHub](https://github.com/kamod-ch/editable.ts)** · **[Live demo](https://kamod-ch.github.io/editable.ts/examples/)** · **[npm](https://www.npmjs.com/package/editable.ts)** · **[Migration from editable.js](docs/MIGRATION.md)** · **[Architecture](docs/ARCHITECTURE.md)** · **[Architektur (DE)](docs/ARCHITECTURE-DE.md)** · **[Yjs binding (experimental)](docs/yjs-binding.md)** · **[API tiers](docs/PUBLIC_API_TIERS.md)** · **[Integration artifact (kamod-edit)](integration/kamod-edit-consumer/README.md)**
 
 > **Privacy:** the demo page includes a Matomo image tracker (`matomo.kamod.ch`) for anonymous usage statistics. The npm library contains no analytics.
 
-> **Support:** if editable.ts is helpful, [star the repository on GitHub](https://github.com/watzak/editable.ts) — thank you!
+> **Support:** if editable.ts is helpful, [star the repository on GitHub](https://github.com/kamod-ch/editable.ts) — thank you!
 
 ## Why editable.ts?
 
@@ -130,7 +130,7 @@ import { EditableYjsBinding } from 'editable.ts/yjs'
 | `dist/editable.umd.cjs`            | ~91 KB (~26 KB gzip)    | Single file for `<script>` / legacy bundlers (core only)               |
 | `lib/` (total, unpacked)           | <1 MB                   | Publish build omits source maps; bundlers include only what you import |
 
-Verify locally after `npm run build`:
+Verify locally after `pnpm build`:
 
 ```shell
 ls -la dist/ lib/core.js
@@ -531,19 +531,20 @@ Cross-browser behavior is verified with Playwright E2E tests on desktop browser 
 ## Development
 
 ```bash
-npm install
-npm run dev        # demo (Vite dev server)
-npm test           # Vitest + lint + format
-npm run verify     # full pre-release gate (typecheck, coverage, lint, build, package)
-npm run test:e2e   # Playwright (Chromium, Firefox, WebKit)
-npm run build      # lib/ + dist/ + demo bundle
-npm run size       # bundle-size guard
-npm run knip       # unused file/dependency check
+corepack enable
+pnpm install
+pnpm dev        # demo (Vite dev server)
+pnpm test       # Vitest + lint + format
+pnpm verify     # full pre-release gate (typecheck, coverage, lint, build, package)
+pnpm test:e2e   # Playwright (Chromium, Firefox, WebKit)
+pnpm build      # lib/ + dist/ + demo bundle
+pnpm size       # bundle-size guard
+pnpm knip       # unused file/dependency check
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for pull request guidelines.
 
-**Requirements:** Node.js >= 22, npm >= 11
+**Requirements:** Node.js >= 22, pnpm >= 12
 
 ## Related projects
 

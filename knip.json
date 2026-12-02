@@ -41,7 +41,6 @@
   "ignoreDependencies": [
     "@vitest/coverage-v8",
     "@vitest/ui",
-    "commit-and-tag-version",
     "normalize.css",
     "oxfmt",
     "oxlint",

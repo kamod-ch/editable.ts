@@ -11,9 +11,9 @@
 
 ## Checklist
 
-- [ ] Tests added or updated (`npm test`)
+- [ ] Tests added or updated (`pnpm test`)
 - [ ] README or `docs/` updated (if public API changed)
-- [ ] CHANGELOG updated (for user-facing changes)
+- [ ] Changeset added with `pnpm changeset` (for user-facing changes)
 
 ## Test plan
 

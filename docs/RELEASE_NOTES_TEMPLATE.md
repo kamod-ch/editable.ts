@@ -37,4 +37,4 @@ None intended for current semver line — or list them explicitly.
 
 ## Files in npm package
 
-`lib/`, `dist/editable.umd.cjs`, `README.md`, `LICENSE` — confirm with `npm run pack:check` before publish.
+`lib/`, `dist/editable.umd.cjs`, `README.md`, `LICENSE` — confirm with `pnpm pack:check` before publish.

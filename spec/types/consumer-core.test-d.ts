@@ -1,6 +1,6 @@
 /**
  * Consumer-facing type checks for the core package entry.
- * Imports only public exports — run via `npm run typecheck:consumer` after build.
+ * Imports only public exports — run via `pnpm typecheck:consumer` after build.
  */
 import {
   Editable,

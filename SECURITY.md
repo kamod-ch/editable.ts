@@ -11,7 +11,7 @@
 
 Please **do not** open a public GitHub issue for security vulnerabilities.
 
-Instead, email the maintainer at the address listed in [package.json](package.json) (`author` field) or use GitHub's [private vulnerability reporting](https://github.com/watzak/editable.ts/security/advisories/new) if enabled.
+Instead, email the maintainer at the address listed in [package.json](package.json) (`author` field) or use GitHub's [private vulnerability reporting](https://github.com/kamod-ch/editable.ts/security/advisories/new) if enabled.
 
 Include:
 

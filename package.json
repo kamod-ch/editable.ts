@@ -19,12 +19,12 @@
     "wysiwyg",
     "wysiwyg-editor"
   ],
-  "homepage": "https://watzak.github.io/editable.ts/examples/",
+  "homepage": "https://kamod-ch.github.io/editable.ts/examples/",
   "license": "MIT",
   "author": "Klaus Zahiragic <watzak>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/watzak/editable.ts.git"
+    "url": "git+https://github.com/kamod-ch/editable.ts.git"
   },
   "files": [
     "lib",
@@ -66,7 +66,7 @@
     "access": "public"
   },
   "scripts": {
-    "start": "npm run dev",
+    "start": "pnpm dev",
     "dev": "vite --config vite/vite.config.docs.mjs",
     "dev:e2e": "vite --config vite/vite.config.docs.mjs --host 127.0.0.1 --port 9050 --strictPort",
     "dev:yjs-websocket": "node scripts/yjs-websocket-server.mjs",
@@ -75,21 +75,21 @@
     "build:dist": "rimraf ./dist && vite build --config vite/vite.config.dist.mjs",
     "build:docs": "rimraf ./examples/dist && vite build --config vite/vite.config.docs.bundle.mjs && vite build --config vite/vite.config.docs.styles.mjs",
     "capture:readme": "node scripts/capture-readme-demo.mjs",
-    "typecheck": "npm run typecheck:src && npm run typecheck:tests",
+    "typecheck": "pnpm typecheck:src && pnpm typecheck:tests",
     "typecheck:src": "tsc -p tsconfig.build.json --noEmit",
     "typecheck:tests": "tsc -p tsconfig.spec.json",
     "typecheck:consumer": "tsc -p tsconfig.consumer.json",
     "validate:core-bundle": "node scripts/validate-core-bundle.mjs",
     "validate:packed-consumer": "node scripts/validate-packed-consumer.mjs",
     "integration:artifact": "node scripts/create-integration-artifact.mjs",
-    "validate:package": "npm run build -s && npm run validate:core-bundle && npm run typecheck:consumer && publint --pack npm && attw --pack . && npm run validate:packed-consumer && npm run validate:beta-consumers",
-    "pack:check": "npm pack --dry-run",
-    "verify": "npm run typecheck && npm run test:coverage && npm run lint && npm run format:check && npm run knip && npm run validate:package && npm run pack:check && npm run size",
-    "build": "npm run build:ts -s && npm run build:dist -s && npm run build:docs -s",
-    "prepublishOnly": "npm run build -s",
+    "validate:package": "pnpm build && pnpm validate:core-bundle && pnpm typecheck:consumer && publint --pack pnpm && attw --pack . && pnpm validate:packed-consumer && pnpm validate:beta-consumers",
+    "pack:check": "pnpm pack --dry-run",
+    "verify": "pnpm typecheck && pnpm test:coverage && pnpm lint && pnpm format:check && pnpm knip && pnpm validate:package && pnpm pack:check && pnpm size",
+    "build": "pnpm build:ts && pnpm build:dist && pnpm build:docs",
+    "prepublishOnly": "pnpm build",
     "test:ci": "vitest run",
     "test": "vitest run",
-    "posttest": "npm run lint -s && npm run format:check -s",
+    "posttest": "pnpm lint && pnpm format:check",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
@@ -101,17 +101,17 @@
     "size": "size-limit",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "release": "commit-and-tag-version"
+    "changeset": "changeset"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",
+    "@changesets/cli": "^3.1.0",
     "@playwright/test": "^1.60.0",
     "@preact/preset-vite": "2.10.5",
     "@size-limit/file": "^12.1.0",
     "@types/node": "25.5.0",
     "@vitest/coverage-v8": "4.1.11",
     "@vitest/ui": "4.1.11",
-    "commit-and-tag-version": "12.7.3",
     "jsdom": "29.0.1",
     "knip": "^6.15.0",
     "normalize.css": "8.0.1",
@@ -173,6 +173,7 @@
   ],
   "engines": {
     "node": ">=22",
-    "npm": ">=11"
-  }
+    "pnpm": ">=12"
+  },
+  "packageManager": "pnpm@12.21.0"
 }

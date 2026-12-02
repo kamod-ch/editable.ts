@@ -89,16 +89,16 @@ No changes needed to test files! Vitest is compatible with:
 
 ```bash
 # Run tests once (CI mode)
-npm test
+pnpm test
 
 # Run tests in watch mode
-npm run test:watch
+pnpm test:watch
 
 # Run with coverage
-npm run test:coverage
+pnpm test:coverage
 
 # Run with UI
-npm run test:ui
+pnpm test:ui
 ```
 
 ## Migration Notes

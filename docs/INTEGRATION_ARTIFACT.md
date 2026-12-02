@@ -5,7 +5,7 @@ Reproducible **local npm pack** with git commit and SHA256 — **not** an npm pu
 ## Generate
 
 ```bash
-npm run integration:artifact
+pnpm integration:artifact
 ```
 
 Outputs:
@@ -37,8 +37,8 @@ Pin `editable.ts` to the **`sha256`** in `MANIFEST.json` for audit trails.
 
 ## Automated checks
 
-- `npm run validate:packed-consumer` — core without `yjs`, `./yjs` with peers, bundle byte metrics
-- `npm run validate:beta-consumers` — core-only, yjs-peer, vite bundler fixtures
+- `pnpm validate:packed-consumer` — core without `yjs`, `./yjs` with peers, bundle byte metrics
+- `pnpm validate:beta-consumers` — core-only, yjs-peer, vite bundler fixtures
 
 ## Readiness
 

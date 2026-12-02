@@ -16,7 +16,7 @@ npm install y-websocket
 Run separately — included as `scripts/yjs-websocket-server.mjs` in the repo for local demos:
 
 ```bash
-npm run dev:yjs-websocket
+pnpm dev:yjs-websocket
 ```
 
 ```javascript

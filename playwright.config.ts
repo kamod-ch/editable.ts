@@ -35,7 +35,7 @@ export default defineConfig({
     }
   ],
   webServer: {
-    command: 'npm run dev:e2e',
+    command: 'pnpm dev:e2e',
     url: `${baseURL}/examples/e2e-editor-flows.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000

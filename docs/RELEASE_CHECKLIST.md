@@ -1,69 +1,41 @@
 # Release checklist — editable.ts
 
-Use this checklist before publishing. **Do not publish or push tags until you explicitly approve.**
+See [publish.md](./publish.md) for the complete pnpm, Changesets, and npm Trusted Publishing workflow.
 
-See [publish.md](./publish.md) for how `package.json`, Git tags, GitHub Releases, and npm relate.
+## Feature or fix pull request
 
-## Pre-release (development)
+- [ ] The change is covered by tests where appropriate
+- [ ] `pnpm verify` passes
+- [ ] `pnpm test:e2e` passes for browser-facing changes
+- [ ] A changeset was added with `pnpm changeset` for user-facing changes
+- [ ] The changeset selects the correct semver bump and contains useful release notes
 
-- [ ] All intended changes merged to `main`
-- [ ] `npm ci` completes cleanly
-- [ ] `npm run verify` passes locally
-- [ ] `npm run test:e2e` passes locally (install browsers: `npx playwright install chromium firefox webkit`)
-- [ ] GitHub Actions CI green on `main` (quality + E2E matrix)
-- [ ] `npm audit --omit=dev` reports **0 vulnerabilities**
-- [ ] Dev audit documented if any remain (target: **0** after Prompt 8 updates)
-- [ ] CHANGELOG reviewed: new entries under `[Unreleased]` or the upcoming version section are accurate
-- [ ] `docs/publish.md` matches workflow (`publish.yml`, OIDC, no `NPM_TOKEN`)
-- [ ] npm Trusted Publisher configured for `watzak/editable.ts` → workflow `publish.yml`
+## Release pull request
 
-## Version bump (manual gate)
+- [ ] The automated Changesets release PR has green CI
+- [ ] `package.json`, `CHANGELOG.md`, and `pnpm-lock.yaml` contain the expected updates
+- [ ] The resulting version does not already exist on npm
+- [ ] The release PR is approved and merged
 
-- [ ] Decide the next semver version (major / minor / patch)
-- [ ] Run `npm run release` (commit-and-tag-version) **only when ready**
-- [ ] Review generated commit: `package.json`, `CHANGELOG.md`, lockfile if touched
-- [ ] Confirm the new local Git tag (e.g. `v1.2.2`) — **tags are local until pushed**
-- [ ] Confirm version **not** bumped prematurely in this prep branch
+## Automated publish
 
-## Publish gate (maintainer only)
+- [ ] The `Release` workflow completes successfully
+- [ ] The expected Git tag and GitHub Release were created
+- [ ] The package version appears on [npm](https://www.npmjs.com/package/editable.ts)
+- [ ] npm displays provenance for the release
+- [ ] The GitHub Pages demo still deploys successfully
 
-- [ ] Push `main` and tags: `git push origin main --follow-tags`
-- [ ] Create a **Published** GitHub Release for the new tag (not draft)
-- [ ] Confirm `Publish to npm` workflow started and completed
-- [ ] Verify package on npm: version, provenance badge, exports, README, LICENSE
-- [ ] Confirm GitHub Pages demo still deploys (optional smoke test)
+## One-time configuration
 
-## Post-release
+- [ ] `BOT_TOKEN` is available to `kamod-ch/editable.ts`
+- [ ] npm Trusted Publisher is configured for `kamod-ch/editable.ts` and `release.yml`
+- [ ] GitHub Actions may create pull requests
 
-- [ ] Close release milestone / tracking issues
-- [ ] Announce if desired (no automation required)
+## Rollback
 
-## Rollback (if needed)
-
-- [ ] Deprecate bad version on npm: `npm deprecate editable.ts@<version> "reason"`
-- [ ] Fix forward on `main`, tag a new patch when ready — do not republish the same version
-
-## Manual commands reference
+Do not republish an existing version. Deprecate a bad version and release a new patch:
 
 ```bash
-# Local full verify (no E2E)
-npm ci && npm run verify
-
-# Local E2E (all browsers)
-npx playwright install chromium firefox webkit
-npm run test:e2e
-
-# Audit
-npm audit
-npm audit --omit=dev
-
-# Inspect tarball before publish
-npm run pack:check
-
-# Version + tag (when approved) — creates LOCAL commit + tag only
-npm run release
-git push origin main --follow-tags
-# Then: GitHub → Releases → Publish release for the new tag
+npm deprecate editable.ts@<version> "reason"
+pnpm changeset
 ```
-
-**Publishing to npm is triggered only by a Published GitHub Release**, not by pushing a tag alone and not by running `npm run release` locally.

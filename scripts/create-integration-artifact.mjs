@@ -20,8 +20,8 @@ const gitShort = execSync('git rev-parse --short HEAD', {
 }).trim()
 const dirty = execSync('git status --porcelain', { cwd: packageRoot, encoding: 'utf8' }).trim()
 
-execSync('npm run build -s', { cwd: packageRoot, stdio: 'inherit' })
-const packName = execSync('npm pack --silent', { cwd: packageRoot, encoding: 'utf8' }).trim()
+execSync('pnpm build', { cwd: packageRoot, stdio: 'inherit' })
+const packName = execSync('pnpm pack --silent', { cwd: packageRoot, encoding: 'utf8' }).trim()
 const srcTarball = join(packageRoot, packName)
 
 mkdirSync(outDir, { recursive: true })

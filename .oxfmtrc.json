@@ -7,12 +7,5 @@
   "trailingComma": "none",
   "endOfLine": "lf",
   "printWidth": 100,
-  "ignorePatterns": [
-    "coverage/**",
-    "dist/**",
-    "examples/dist/**",
-    "lib/**",
-    "node_modules/**",
-    "package-lock.json"
-  ]
+  "ignorePatterns": ["coverage/**", "dist/**", "examples/dist/**", "lib/**", "node_modules/**"]
 }

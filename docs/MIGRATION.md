@@ -116,4 +116,4 @@ No new option name is required; document integrators who relied on the old `[]` 
 
 ## Need help?
 
-Open a [GitHub issue](https://github.com/watzak/editable.ts/issues) with the label `migration` and describe your editable.js setup.
+Open a [GitHub issue](https://github.com/kamod-ch/editable.ts/issues) with the label `migration` and describe your editable.js setup.

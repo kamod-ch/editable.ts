@@ -122,11 +122,11 @@ Destroy order: **overlays → bindings → provider → editable**. Bindings ign
 
 ## Demos (devDependencies only)
 
-| Demo                    | Command                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| Manual network          | `examples/yjs-collab-demo.html`                                                                           |
-| y-websocket             | Terminal 1: `npm run dev:yjs-websocket` — Terminal 2: `npm run dev` → `/examples/yjs-websocket-demo.html` |
-| y-indexeddb + websocket | `/examples/yjs-offline-demo.html` (same server)                                                           |
+| Demo                    | Command                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| Manual network          | `examples/yjs-collab-demo.html`                                                                     |
+| y-websocket             | Terminal 1: `pnpm dev:yjs-websocket` — Terminal 2: `pnpm dev` → `/examples/yjs-websocket-demo.html` |
+| y-indexeddb + websocket | `/examples/yjs-offline-demo.html` (same server)                                                     |
 
 The demo server uses `y-websocket@2` bin utils with peer `yjs@13`. `@y/websocket-server` targets Yjs 14 and is not used in this repo.
 

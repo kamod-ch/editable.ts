@@ -12,5 +12,7 @@ jobs:
       pull-requests: write
       id-token: write
     uses: kamod-ch/.github/.github/workflows/release.yml@eba78e8929dfdfb5569bbafa10cb42dad25ef14e
+    with:
+      node_version: '24'
     secrets:
       BOT_TOKEN: ${{ secrets.BOT_TOKEN }}

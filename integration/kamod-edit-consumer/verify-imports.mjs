@@ -9,7 +9,7 @@ const artifactsDir = join(editableRoot, 'integration-artifacts')
 const manifest = JSON.parse(readFileSync(join(artifactsDir, 'MANIFEST.json'), 'utf8'))
 
 if (!existsSync(join(artifactsDir, manifest.tarball))) {
-  console.error('Missing tarball — run: npm run integration:artifact')
+  console.error('Missing tarball — run from the repository root: pnpm integration:artifact')
   process.exit(1)
 }
 
