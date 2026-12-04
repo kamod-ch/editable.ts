@@ -34,26 +34,26 @@ All APIs below are **experimental** until `1.3.0` stable. Semver-minor may inclu
 - `yjs` and `y-protocols` are optional peers — core-only installs do not warn
 - Provider libraries (`y-websocket`, `y-indexeddb`) are **not** dependencies of editable.ts
 
-## [1.2.1](https://github.com/watzak/editable.ts/compare/v1.2.0...v1.2.1) (2026-09-09)
+## [1.2.1](https://github.com/kamod-ch/editable.ts/compare/v1.2.0...v1.2.1) (2026-09-09)
 
 ### Bug Fixes
 
-- tree shaking ([ec9a31f](https://github.com/watzak/editable.ts/commit/ec9a31f1a32882c6cc0e6765fcf65f7c5750bcf6))
+- tree shaking ([ec9a31f](https://github.com/kamod-ch/editable.ts/commit/ec9a31f1a32882c6cc0e6765fcf65f7c5750bcf6))
 
-## [1.2.0](https://github.com/watzak/editable.ts/compare/v1.1.2...v1.2.0) (2026-09-09)
+## [1.2.0](https://github.com/kamod-ch/editable.ts/compare/v1.1.2...v1.2.0) (2026-09-09)
 
 ### Features
 
-- **events:** add typed semantic command pipeline ([777f2fa](https://github.com/watzak/editable.ts/commit/777f2fafaed05dee94b9caba5ae07c630e9b8443))
-- **input:** add beforeinput and composition-aware editing ([770c8e6](https://github.com/watzak/editable.ts/commit/770c8e6bd7ccac95db37080f2fab2acb2276c8f9))
+- **events:** add typed semantic command pipeline ([777f2fa](https://github.com/kamod-ch/editable.ts/commit/777f2fafaed05dee94b9caba5ae07c630e9b8443))
+- **input:** add beforeinput and composition-aware editing ([770c8e6](https://github.com/kamod-ch/editable.ts/commit/770c8e6bd7ccac95db37080f2fab2acb2276c8f9))
 
 ### Bug Fixes
 
-- **core:** isolate editable instances and configuration ([17cb0cc](https://github.com/watzak/editable.ts/commit/17cb0cc897820118c7e75c6ae81872d8b7915063))
-- **core:** make iframe handling and imports realm-safe ([3bcc08f](https://github.com/watzak/editable.ts/commit/3bcc08f5d457e9d215df2605a183ae98261a0805))
-- **security:** harden pasted HTML and URL sanitization ([254614d](https://github.com/watzak/editable.ts/commit/254614d0a8a345fc332a9c483b1faf0747fa5a55))
+- **core:** isolate editable instances and configuration ([17cb0cc](https://github.com/kamod-ch/editable.ts/commit/17cb0cc897820118c7e75c6ae81872d8b7915063))
+- **core:** make iframe handling and imports realm-safe ([3bcc08f](https://github.com/kamod-ch/editable.ts/commit/3bcc08f5d457e9d215df2605a183ae98261a0805))
+- **security:** harden pasted HTML and URL sanitization ([254614d](https://github.com/kamod-ch/editable.ts/commit/254614d0a8a345fc332a9c483b1faf0747fa5a55))
 
-## [1.1.2](https://github.com/watzak/editable.ts/compare/v1.1.1...v1.1.2) (2026-06-02)
+## [1.1.2](https://github.com/kamod-ch/editable.ts/compare/v1.1.1...v1.1.2) (2026-06-02)
 
 ### Features
 
@@ -66,17 +66,17 @@ All APIs below are **experimental** until `1.3.0` stable. Semver-minor may inclu
 - **Build:** TypeScript build config split (`tsconfig.build.json`); demo and E2E fixture updates; README tweaks.
 - **Lockfile:** Switched dependency lock to pnpm during this release cycle (later restored to npm in subsequent development).
 
-## [1.1.1](https://github.com/watzak/editable.ts/compare/v1.1.0...v1.1.1) (2026-06-02)
+## [1.1.1](https://github.com/kamod-ch/editable.ts/compare/v1.1.0...v1.1.1) (2026-06-02)
 
 ### Changed
 
 - Patch release with no functional source changes; version and changelog alignment only.
 
-## [1.1.0](https://github.com/watzak/editable.ts/compare/v1.0.0...v1.1.0) (2026-06-02)
+## [1.1.0](https://github.com/kamod-ch/editable.ts/compare/v1.0.0...v1.1.0) (2026-06-02)
 
 ### Features
 
-- End-to-end Playwright tests for core editor flows ([658e511](https://github.com/watzak/editable.ts/commit/658e511b48d4e2833d7b080e680044cef295e70c)).
+- End-to-end Playwright tests for core editor flows ([658e511](https://github.com/kamod-ch/editable.ts/commit/658e511b48d4e2833d7b080e680044cef295e70c)).
 
 ## [1.0.0] - 2026-06-02
 
@@ -142,17 +142,17 @@ First stable release. The public API is considered stable; future 1.x releases w
 
 ## Earlier versions
 
-See [git history](https://github.com/watzak/editable.ts/commits/main) for changes prior to 0.0.8.
+See [git history](https://github.com/kamod-ch/editable.ts/commits/main) for changes prior to 0.0.8.
 
-[Unreleased]: https://github.com/watzak/editable.ts/compare/v1.2.1...HEAD
-[1.2.1]: https://github.com/watzak/editable.ts/compare/v1.2.0...v1.2.1
-[1.2.0]: https://github.com/watzak/editable.ts/compare/v1.1.2...v1.2.0
-[1.1.2]: https://github.com/watzak/editable.ts/releases/tag/v1.1.2
-[1.1.1]: https://github.com/watzak/editable.ts/releases/tag/v1.1.1
-[1.1.0]: https://github.com/watzak/editable.ts/releases/tag/v1.1.0
-[1.0.0]: https://github.com/watzak/editable.ts/releases/tag/v1.0.0
-[0.0.13]: https://github.com/watzak/editable.ts/releases/tag/v0.0.13
-[0.0.11]: https://github.com/watzak/editable.ts/releases/tag/v0.0.11
-[0.0.10]: https://github.com/watzak/editable.ts/releases/tag/v0.0.10
-[0.0.9]: https://github.com/watzak/editable.ts/releases/tag/v0.0.9
-[0.0.8]: https://github.com/watzak/editable.ts/releases/tag/v0.0.8
+[Unreleased]: https://github.com/kamod-ch/editable.ts/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/kamod-ch/editable.ts/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/kamod-ch/editable.ts/compare/v1.1.2...v1.2.0
+[1.1.2]: https://github.com/kamod-ch/editable.ts/releases/tag/v1.1.2
+[1.1.1]: https://github.com/kamod-ch/editable.ts/releases/tag/v1.1.1
+[1.1.0]: https://github.com/kamod-ch/editable.ts/releases/tag/v1.1.0
+[1.0.0]: https://github.com/kamod-ch/editable.ts/releases/tag/v1.0.0
+[0.0.13]: https://github.com/kamod-ch/editable.ts/releases/tag/v0.0.13
+[0.0.11]: https://github.com/kamod-ch/editable.ts/releases/tag/v0.0.11
+[0.0.10]: https://github.com/kamod-ch/editable.ts/releases/tag/v0.0.10
+[0.0.9]: https://github.com/kamod-ch/editable.ts/releases/tag/v0.0.9
+[0.0.8]: https://github.com/kamod-ch/editable.ts/releases/tag/v0.0.8

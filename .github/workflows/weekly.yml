@@ -2,7 +2,7 @@ name: Weekly Maintenance
 
 on:
   schedule:
-    - cron: '0 9 * * 1' # Jeden Montag um 09:00 UTC
+    - cron: '0 19 * * 0' # Jeden Sonntag um 19:00 UTC
   workflow_dispatch: # Ermöglicht manuellen Test-Start per Klick
 
 jobs:
@@ -10,7 +10,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: kamod-ch/.github/.github/workflows/weekly-ai-maintenance.yml@eba78e8929dfdfb5569bbafa10cb42dad25ef14e
+    uses: kamod-ch/.github/.github/workflows/weekly-ai-maintenance.yml@main
     with:
       auto_merge: true
     secrets:
