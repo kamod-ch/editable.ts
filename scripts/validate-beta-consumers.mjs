@@ -120,7 +120,7 @@ console.log(typeof Editable, typeof EditableYjsBinding)
     )
     writeFileSync(
       join(dir, 'vite.config.js'),
-      `export default { build: { outDir: 'dist', emptyOutDir: true } }`
+      `export default { build: { outDir: 'dist', emptyOutDir: true, minify: false } }`
     )
     execSync('npm install --no-audit --no-fund', { cwd: dir, stdio: 'pipe' })
     execSync('npx vite build', { cwd: dir, stdio: 'pipe' })
